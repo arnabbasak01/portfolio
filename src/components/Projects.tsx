@@ -1,448 +1,118 @@
-import React, { useEffect, useRef, useState } from 'react';
-import { motion } from 'framer-motion';
+import { useRef } from 'react';
+import { ArrowRight, ArrowUpRight, Braces, Layers3, Sparkles } from 'lucide-react';
+import { motion, useReducedMotion, useScroll, useTransform } from 'framer-motion';
+import { profile, projects } from '../portfolio';
+import { InkFragments } from './Branches';
+import { InkReveal } from './InkReveal';
 
-interface Project {
-  id: string;
-  title: string;
-  description: string;
-  image: string;
-  tags: string[];
-  link: string;
-  year: number;
-}
+type Project = (typeof projects)[number];
 
-const projects: Project[] = [
-  {
-    id: '1',
-    title: 'AI Chat Platform',
-    description: 'Real-time chat application with AI-powered responses, built with React and Node.js',
-    image: '🤖',
-    tags: ['React', 'Node.js', 'WebSocket', 'AI/ML'],
-    link: '#',
-    year: 2024,
-  },
-  {
-    id: '2',
-    title: 'E-Commerce Dashboard',
-    description: 'Full-featured admin dashboard for managing products, orders, and analytics',
-    image: '📊',
-    tags: ['React', 'TypeScript', 'PostgreSQL', 'Tailwind'],
-    link: '#',
-    year: 2024,
-  },
-  {
-    id: '3',
-    title: 'Task Management SaaS',
-    description: 'Collaborative task management tool with real-time collaboration features',
-    image: '✓',
-    tags: ['React', 'Firebase', 'Stripe', 'Framer Motion'],
-    link: '#',
-    year: 2023,
-  },
-  {
-    id: '4',
-    title: 'Data Visualization Tool',
-    description: 'Interactive data visualization platform for analyzing complex datasets',
-    image: '📈',
-    tags: ['D3.js', 'React', 'Python', 'AWS'],
-    link: '#',
-    year: 2023,
-  },
-  {
-    id: '5',
-    title: 'Mobile Fitness App',
-    description: 'Cross-platform fitness tracking app with workout plans and nutrition tracking',
-    image: '💪',
-    tags: ['React Native', 'Firebase', 'Redux', 'Expo'],
-    link: '#',
-    year: 2022,
-  },
-  {
-    id: '6',
-    title: 'Code Collaboration IDE',
-    description: 'Browser-based IDE for collaborative coding with real-time syntax highlighting',
-    image: '💻',
-    tags: ['Monaco Editor', 'WebRTC', 'Node.js', 'Docker'],
-    link: '#',
-    year: 2022,
-  },
-];
-
-export const Projects = () => {
-  const ref = useRef<HTMLDivElement>(null);
-  const [isInView, setIsInView] = useState(false);
-  const [selectedProject, setSelectedProject] = useState<Project | null>(null);
-
-  useEffect(() => {
-    const observer = new IntersectionObserver(
-      ([entry]) => {
-        if (entry.isIntersecting) {
-          setIsInView(true);
-        }
-      },
-      { threshold: 0.1 }
-    );
-
-    if (ref.current) {
-      observer.observe(ref.current);
-    }
-
-    return () => {
-      if (ref.current) {
-        observer.unobserve(ref.current);
-      }
-    };
-  }, []);
-
-  const containerVariants = {
-    hidden: { opacity: 0 },
-    visible: {
-      opacity: 1,
-      transition: {
-        staggerChildren: 0.1,
-        delayChildren: 0,
-      },
-    },
-  };
-
-  const itemVariants = {
-    hidden: { opacity: 0, y: 30 },
-    visible: {
-      opacity: 1,
-      y: 0,
-      transition: {
-        duration: 0.6,
-        ease: 'easeOut',
-      },
-    },
-  };
-
+function ProjectPreview({ project }: { project: Project }) {
   return (
-    <motion.section
-      id="projects"
-      ref={ref}
-      className="projects section"
-      initial="hidden"
-      animate={isInView ? 'visible' : 'hidden'}
-      variants={containerVariants}
-    >
-      <div className="container">
-        <motion.div variants={itemVariants} style={{ marginBottom: '3rem' }}>
-          <h2 style={{ marginBottom: '1rem' }}>Featured Projects</h2>
-          <div
-            style={{
-              width: '60px',
-              height: '4px',
-              background: 'linear-gradient(90deg, #3b82f6, #8b5cf6)',
-              borderRadius: '2px',
-            }}
-          />
-        </motion.div>
-
-        <motion.div
-          style={{
-            display: 'grid',
-            gridTemplateColumns: 'repeat(auto-fill, minmax(320px, 1fr))',
-            gap: '2rem',
-          }}
-          variants={containerVariants}
-        >
-          {projects.map((project, i) => (
-            <ProjectCard
-              key={project.id}
-              project={project}
-              index={i}
-              isInView={isInView}
-              onSelect={() => setSelectedProject(project)}
-            />
-          ))}
-        </motion.div>
-      </div>
-
-      {/* Project detail modal */}
-      {selectedProject && (
-        <ProjectDetailModal project={selectedProject} onClose={() => setSelectedProject(null)} />
-      )}
-    </motion.section>
-  );
-};
-
-interface ProjectCardProps {
-  project: Project;
-  index: number;
-  isInView: boolean;
-  onSelect: () => void;
-}
-
-const ProjectCard = ({ project, index, isInView, onSelect }: ProjectCardProps) => {
-  const [isHovered, setIsHovered] = useState(false);
-
-  const cardVariants = {
-    hidden: { opacity: 0, y: 40, scale: 0.95 },
-    visible: {
-      opacity: 1,
-      y: 0,
-      scale: 1,
-      transition: {
-        duration: 0.6,
-        delay: index * 0.1,
-        ease: 'easeOut',
-      },
-    },
-  };
-
-  return (
-    <motion.div
-      variants={cardVariants}
-      initial="hidden"
-      animate={isInView ? 'visible' : 'hidden'}
-      onMouseEnter={() => setIsHovered(true)}
-      onMouseLeave={() => setIsHovered(false)}
-      onClick={onSelect}
-      style={{
-        borderRadius: '12px',
-        border: '1px solid var(--color-border)',
-        overflow: 'hidden',
-        background: 'var(--color-bg-secondary)',
-        cursor: 'pointer',
-        position: 'relative',
-      }}
-      whileHover={{ y: -8 }}
-      transition={{ type: 'spring', stiffness: 300, damping: 30 }}
-    >
-      {/* Image */}
-      <motion.div
-        style={{
-          width: '100%',
-          height: '200px',
-          background: 'linear-gradient(135deg, rgba(59, 130, 246, 0.1), rgba(139, 92, 246, 0.1))',
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'center',
-          fontSize: '4rem',
-          overflow: 'hidden',
-        }}
-        animate={{
-          scale: isHovered ? 1.1 : 1,
-        }}
-        transition={{ duration: 0.3 }}
-      >
-        {project.image}
-      </motion.div>
-
-      {/* Content */}
-      <div style={{ padding: '1.5rem' }}>
-        <div
-          style={{
-            display: 'flex',
-            justifyContent: 'space-between',
-            alignItems: 'flex-start',
-            marginBottom: '1rem',
-          }}
-        >
-          <h3 style={{ margin: 0, fontSize: '1.25rem' }}>{project.title}</h3>
-          <span
-            style={{
-              fontSize: '0.85rem',
-              color: 'var(--color-text-secondary)',
-              whiteSpace: 'nowrap',
-            }}
-          >
-            {project.year}
-          </span>
-        </div>
-
-        <p style={{ marginBottom: '1.5rem', fontSize: '0.95rem' }}>{project.description}</p>
-
-        {/* Tags */}
-        <div
-          style={{
-            display: 'flex',
-            flexWrap: 'wrap',
-            gap: '0.5rem',
-            marginBottom: '1.5rem',
-          }}
-        >
-          {project.tags.map((tag, i) => (
-            <motion.span
-              key={i}
-              initial={{ opacity: 0, scale: 0.8 }}
-              animate={isInView ? { opacity: 1, scale: 1 } : { opacity: 0, scale: 0.8 }}
-              transition={{ delay: 0.3 + i * 0.05 }}
-              style={{
-                padding: '0.4rem 0.8rem',
-                background: 'rgba(59, 130, 246, 0.1)',
-                border: '1px solid rgba(59, 130, 246, 0.3)',
-                borderRadius: '20px',
-                fontSize: '0.75rem',
-                fontWeight: 500,
-                color: 'var(--color-accent)',
-              }}
-            >
-              {tag}
-            </motion.span>
-          ))}
-        </div>
-
-        {/* Arrow */}
-        <motion.div
-          style={{
-            display: 'flex',
-            alignItems: 'center',
-            gap: '0.5rem',
-            color: 'var(--color-accent)',
-            fontSize: '0.95rem',
-            fontWeight: 500,
-          }}
-          animate={{
-            x: isHovered ? 8 : 0,
-          }}
-          transition={{ duration: 0.3 }}
-        >
-          View Details →
-        </motion.div>
-      </div>
-    </motion.div>
-  );
-};
-
-interface ProjectDetailModalProps {
-  project: Project;
-  onClose: () => void;
-}
-
-const ProjectDetailModal = ({ project, onClose }: ProjectDetailModalProps) => {
-  return (
-    <motion.div
-      className="project-detail-modal"
-      initial={{ opacity: 0 }}
-      animate={{ opacity: 1 }}
-      exit={{ opacity: 0 }}
-      onClick={onClose}
-      style={{
-        position: 'fixed',
-        inset: 0,
-        background: 'rgba(0, 0, 0, 0.7)',
-        display: 'flex',
-        alignItems: 'center',
-        justifyContent: 'center',
-        zIndex: 2000,
-        padding: '1rem',
-      }}
-    >
-      <motion.div
-        initial={{ opacity: 0, scale: 0.9, y: 20 }}
-        animate={{ opacity: 1, scale: 1, y: 0 }}
-        exit={{ opacity: 0, scale: 0.9, y: 20 }}
-        onClick={(e) => e.stopPropagation()}
-        style={{
-          background: 'var(--color-bg)',
-          borderRadius: '16px',
-          padding: '2rem',
-          maxWidth: '600px',
-          width: '100%',
-          maxHeight: '80vh',
-          overflowY: 'auto',
-          position: 'relative',
-        }}
-      >
-        {/* Close button */}
-        <motion.button
-          onClick={onClose}
-          whileHover={{ scale: 1.1 }}
-          whileTap={{ scale: 0.9 }}
-          style={{
-            position: 'absolute',
-            top: '1.5rem',
-            right: '1.5rem',
-            background: 'var(--color-bg-secondary)',
-            border: 'none',
-            width: '40px',
-            height: '40px',
-            borderRadius: '50%',
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'center',
-            cursor: 'pointer',
-            fontSize: '1.5rem',
-          }}
-        >
-          ✕
-        </motion.button>
-
-        {/* Content */}
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.2 }}
-          style={{
-            paddingRight: '2rem',
-          }}
-        >
-          <div
-            style={{
-              fontSize: '3rem',
-              marginBottom: '1rem',
-              background: 'linear-gradient(135deg, rgba(59, 130, 246, 0.1), rgba(139, 92, 246, 0.1))',
-              width: '80px',
-              height: '80px',
-              borderRadius: '12px',
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-            }}
-          >
-            {project.image}
-          </div>
-
-          <h2 style={{ marginBottom: '1rem' }}>{project.title}</h2>
-
-          <p style={{ marginBottom: '1.5rem', fontSize: '1.05rem' }}>{project.description}</p>
-
-          <div style={{ marginBottom: '2rem' }}>
-            <h3 style={{ marginBottom: '1rem', fontSize: '1.1rem' }}>Technologies Used</h3>
-            <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.75rem' }}>
-              {project.tags.map((tag, i) => (
-                <span
-                  key={i}
-                  style={{
-                    padding: '0.5rem 1rem',
-                    background: 'rgba(59, 130, 246, 0.15)',
-                    border: '1px solid rgba(59, 130, 246, 0.3)',
-                    borderRadius: '6px',
-                    fontSize: '0.9rem',
-                    fontWeight: 500,
-                    color: 'var(--color-accent)',
-                  }}
-                >
-                  {tag}
-                </span>
-              ))}
+    <div className={`project-preview preview-${project.theme}`} role="img" aria-label={`Illustrative interface for ${project.name}`}>
+      <div className="mock-window" aria-hidden="true">
+        <div className="mock-chrome"><i /><i /><i /><span>{project.name}</span></div>
+        {project.theme === 'editor' ? (
+          <div className="mock-editor">
+            <aside><Braces size={16} /><span>EXPLORER</span><span>src</span><b>index.ts</b></aside>
+            <div className="mock-code">
+              <div>index.ts</div>
+              <pre><span>1</span>  <b>export const</b> workspace = {'{'}{'\n'}<span>2</span>    name: <em>'Kernel Base'</em>,{'\n'}<span>3</span>    type: <em>'code-editor'</em>,{'\n'}<span>4</span>  {'}'};</pre>
             </div>
           </div>
-
-          <motion.a
-            href={project.link}
-            target="_blank"
-            rel="noopener noreferrer"
-            whileHover={{ scale: 1.05 }}
-            whileTap={{ scale: 0.95 }}
-            style={{
-              display: 'inline-block',
-              padding: '1rem 2rem',
-              background: 'linear-gradient(135deg, #3b82f6, #8b5cf6)',
-              color: 'white',
-              borderRadius: '8px',
-              border: 'none',
-              cursor: 'pointer',
-              fontWeight: 600,
-              fontSize: '1rem',
-            }}
-          >
-            View Project →
-          </motion.a>
-        </motion.div>
-      </motion.div>
-    </motion.div>
+        ) : project.theme === 'stack' ? (
+          <div className="mock-brand">
+            <Layers3 size={21} strokeWidth={1.5} />
+            <span>ASCELSTACK</span>
+            <strong>Build for growth.</strong>
+            <small>Digital products &amp; services</small>
+          </div>
+        ) : (
+          <div className="mock-pilot">
+            <div><Sparkles size={18} /> GigPilot AI</div>
+            <strong>Your freelance toolkit</strong>
+            <ul><li>Proposals <ArrowRight size={13} /></li><li>Gig listings <ArrowRight size={13} /></li><li>Pricing research <ArrowRight size={13} /></li></ul>
+          </div>
+        )}
+      </div>
+      <span className="preview-caption mono" aria-hidden="true">Illustrative preview</span>
+    </div>
   );
-};
+}
+
+function ProjectScene({ project, index }: { project: Project; index: number }) {
+  const scene = useRef<HTMLElement>(null);
+  const reduced = useReducedMotion();
+  const reverse = index % 2 === 1;
+  const { scrollYProgress: crossing } = useScroll({ target: scene, offset: ['start end', 'end start'] });
+  const { scrollYProgress: pinned } = useScroll({ target: scene, offset: ['start start', 'end end'] });
+
+  // The card arrives in document flow, holds for one viewport, then rises out with its stage.
+  // Artwork keeps drifting across this hold, independently of the card.
+  const branchY = useTransform(crossing, [0, 0.23, 0.38, 0.68, 1], [116, 76, 35, -100, -152]);
+  const branchX = useTransform(crossing, [0, 1], reverse ? [16, -26] : [-16, 26]);
+  const previewY = useTransform(crossing, [0.06, 0.26], [18, 0]);
+  const previewScale = useTransform(crossing, [0.05, 0.25], [0.96, 1]);
+  const veil = useTransform(crossing, [0.045, 0.245], ['0%', reverse ? '-112%' : '112%']);
+  const drawAcross = useTransform(crossing, [0.055, 0.19], [0, 1]);
+  const drawDown = useTransform(crossing, [0.10, 0.235], [0, 1]);
+
+  return (
+    <article className={`project-scene${reverse ? ' project-scene-reverse' : ''}`} ref={scene} aria-labelledby={`project-title-${index}`}>
+      <div className="project-stage">
+        <motion.div className="project-bough" aria-hidden="true" style={reduced ? undefined : { x: branchX, y: branchY }}>
+          <img src="/juniper-bough.webp" alt="" width="1536" height="1024" loading="lazy" decoding="async" />
+        </motion.div>
+        {!reduced && <InkFragments progress={pinned} />}
+        <div className="shell project-stage-inner">
+          <div className="project-card">
+            <div className="card-rules" aria-hidden="true">
+              <motion.i className="card-rule rule-top" style={{ scaleX: reduced ? 1 : drawAcross }} />
+              <motion.i className="card-rule rule-bottom" style={{ scaleX: reduced ? 1 : drawAcross }} />
+              <motion.i className="card-rule rule-left" style={{ scaleY: reduced ? 1 : drawDown }} />
+              <motion.i className="card-rule rule-right" style={{ scaleY: reduced ? 1 : drawDown }} />
+            </div>
+            <div className="preview-reveal">
+              <motion.div style={reduced ? undefined : { y: previewY, scale: previewScale }}><ProjectPreview project={project} /></motion.div>
+              {!reduced && <motion.span className="preview-veil" aria-hidden="true" style={{ x: veil }} />}
+            </div>
+            <div className="project-detail">
+              <p className="mono project-category"><InkReveal>{project.category}</InkReveal></p>
+              <h3 id={`project-title-${index}`}><InkReveal delay={0.045}>{project.name}</InkReveal></h3>
+              <p><InkReveal delay={0.09}>{project.summary}</InkReveal></p>
+              <ul className="tags flex flex-wrap gap-2">
+                {project.tags.map((tag, tagIndex) => <li key={tag}><InkReveal delay={0.12 + tagIndex * 0.055}>{tag}</InkReveal></li>)}
+              </ul>
+            </div>
+            <div className="project-links">
+              {project.live && <a className="project-link" href={project.live}>Live site <ArrowUpRight size={15} /></a>}
+              {project.source && <a className="project-link" href={project.source}>{project.theme === 'pilot' ? 'Docs repository' : 'Source code'} <ArrowUpRight size={15} /></a>}
+            </div>
+          </div>
+        </div>
+      </div>
+    </article>
+  );
+}
+
+export function Projects() {
+  const opening = useRef<HTMLDivElement>(null);
+  const reduced = useReducedMotion();
+  const { scrollYProgress } = useScroll({ target: opening, offset: ['start end', 'end center'] });
+  const brushScale = useTransform(scrollYProgress, [0.08, 0.77], [0.04, 1]);
+  return (
+    <section id="work" className="showcase" aria-labelledby="work-title">
+      <div ref={opening} className="work-opening">
+        <div className="shell section-heading">
+          <p className="eyebrow"><span className="ink-dot" /> Projects</p>
+          <div className="heading-row">
+            <h2 id="work-title"><InkReveal>Selected <em>work</em></InkReveal></h2>
+            <a className="text-link" href={profile.github}>GitHub profile <ArrowUpRight size={16} /></a>
+          </div>
+          <motion.div aria-hidden="true" className="work-brush" style={{ scaleX: reduced ? 1 : brushScale }} />
+        </div>
+      </div>
+      {projects.map((project, index) => <ProjectScene key={project.name} project={project} index={index} />)}
+    </section>
+  );
+}

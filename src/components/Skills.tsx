@@ -1,268 +1,45 @@
-import React, { useEffect, useRef, useState } from 'react';
-import { motion } from 'framer-motion';
+import { useRef } from 'react';
+import { Braces, GraduationCap, Layers, Megaphone } from 'lucide-react';
+import { motion, useReducedMotion, useScroll, useTransform } from 'framer-motion';
+import { InkReveal } from './InkReveal';
 
-interface Skill {
-  name: string;
-  icon: string;
-  category: 'frontend' | 'backend' | 'tools' | 'databases';
-}
-
-const skills: Skill[] = [
-  // Frontend
-  { name: 'React', icon: '⚛️', category: 'frontend' },
-  { name: 'TypeScript', icon: '📘', category: 'frontend' },
-  { name: 'Tailwind CSS', icon: '🎨', category: 'frontend' },
-  { name: 'Vue.js', icon: '💚', category: 'frontend' },
-  { name: 'Next.js', icon: '▲', category: 'frontend' },
-  { name: 'Framer Motion', icon: '✨', category: 'frontend' },
-
-  // Backend
-  { name: 'Node.js', icon: '🟢', category: 'backend' },
-  { name: 'Python', icon: '🐍', category: 'backend' },
-  { name: 'Express', icon: '⚡', category: 'backend' },
-  { name: 'GraphQL', icon: '📊', category: 'backend' },
-  { name: 'REST APIs', icon: '🔌', category: 'backend' },
-  { name: 'WebSockets', icon: '🔗', category: 'backend' },
-
-  // Tools
-  { name: 'Git', icon: '📦', category: 'tools' },
-  { name: 'Docker', icon: '🐳', category: 'tools' },
-  { name: 'AWS', icon: '☁️', category: 'tools' },
-  { name: 'CI/CD', icon: '🔄', category: 'tools' },
-  { name: 'Figma', icon: '🎭', category: 'tools' },
-  { name: 'Linux', icon: '🐧', category: 'tools' },
-
-  // Databases
-  { name: 'PostgreSQL', icon: '🐘', category: 'databases' },
-  { name: 'MongoDB', icon: '🍃', category: 'databases' },
-  { name: 'Redis', icon: '🔴', category: 'databases' },
-  { name: 'Firebase', icon: '🔥', category: 'databases' },
-  { name: 'MySQL', icon: '🗄️', category: 'databases' },
-  { name: 'Elasticsearch', icon: '🔍', category: 'databases' },
+const cards = [
+  { icon: Megaphone, title: 'Chief Marketing Officer', description: 'At AscelStack, I help shape how we present our services and share our work with prospective clients and partners.' },
+  { icon: Layers, title: 'Full-stack development', description: 'I build web projects across the frontend and backend, with a particular interest in SaaS products.', tags: ['Full-stack', 'SaaS'] },
+  { icon: GraduationCap, title: 'UEM Jaipur', description: 'Third-year Computer Science and Engineering student specializing in Artificial Intelligence and Machine Learning.' },
+  { icon: Braces, title: 'Languages & tooling', tags: ['Python', 'C', 'Java', 'GitHub'] },
 ];
 
-const categoryLabels = {
-  frontend: 'Frontend',
-  backend: 'Backend',
-  tools: 'Tools & DevOps',
-  databases: 'Databases',
-};
-
-export const Skills = () => {
-  const ref = useRef<HTMLDivElement>(null);
-  const [isInView, setIsInView] = useState(false);
-  const [hoveredCategory, setHoveredCategory] = useState<string | null>(null);
-  const [hoveredSkill, setHoveredSkill] = useState<string | null>(null);
-
-  useEffect(() => {
-    const observer = new IntersectionObserver(
-      ([entry]) => {
-        if (entry.isIntersecting) {
-          setIsInView(true);
-        }
-      },
-      { threshold: 0.2 }
-    );
-
-    if (ref.current) {
-      observer.observe(ref.current);
-    }
-
-    return () => {
-      if (ref.current) {
-        observer.unobserve(ref.current);
-      }
-    };
-  }, []);
-
-  const categories = ['frontend', 'backend', 'tools', 'databases'] as const;
-
-  const containerVariants = {
-    hidden: { opacity: 0 },
-    visible: {
-      opacity: 1,
-      transition: {
-        staggerChildren: 0.1,
-        delayChildren: 0,
-      },
-    },
-  };
-
-  const itemVariants = {
-    hidden: { opacity: 0, y: 20 },
-    visible: {
-      opacity: 1,
-      y: 0,
-      transition: {
-        duration: 0.6,
-        ease: 'easeOut',
-      },
-    },
-  };
+function SkillRow({ card }: { card: (typeof cards)[number] }) {
+  const ref = useRef<HTMLElement>(null);
+  const reduced = useReducedMotion();
+  const { scrollYProgress } = useScroll({ target: ref, offset: ['start end', 'end start'] });
+  // Keep the row crossing the reading area at full strength as the others recede.
+  const opacity = useTransform(scrollYProgress, [0, 0.30, 0.51, 0.68, 0.93], [0.72, 0.72, 1, 1, 0.72]);
+  const Icon = card.icon;
 
   return (
-    <motion.section
-      id="skills"
-      ref={ref}
-      className="skills section"
-      initial="hidden"
-      animate={isInView ? 'visible' : 'hidden'}
-      variants={containerVariants}
-    >
-      <div className="container">
-        <motion.div variants={itemVariants} style={{ marginBottom: '3rem' }}>
-          <h2 style={{ marginBottom: '1rem' }}>Skills & Technologies</h2>
-          <div
-            style={{
-              width: '60px',
-              height: '4px',
-              background: 'linear-gradient(90deg, #3b82f6, #8b5cf6)',
-              borderRadius: '2px',
-            }}
-          />
-        </motion.div>
-
-        <motion.div
-          style={{
-            display: 'grid',
-            gridTemplateColumns: 'repeat(auto-fit, minmax(300px, 1fr))',
-            gap: '2rem',
-          }}
-          variants={containerVariants}
-        >
-          {categories.map((category, categoryIndex) => {
-            const categorySkills = skills.filter((s) => s.category === category);
-
-            return (
-              <motion.div
-                key={category}
-                variants={itemVariants}
-                onMouseEnter={() => setHoveredCategory(category)}
-                onMouseLeave={() => setHoveredCategory(null)}
-                style={{
-                  padding: '2rem',
-                  borderRadius: '12px',
-                  border: '1px solid var(--color-border)',
-                  background: 'var(--color-bg-secondary)',
-                  transition: 'all 0.3s ease',
-                  opacity:
-                    hoveredCategory === null || hoveredCategory === category ? 1 : 0.5,
-                }}
-              >
-                <h3 style={{ marginBottom: '1.5rem', fontSize: '1.25rem' }}>
-                  {categoryLabels[category]}
-                </h3>
-
-                <motion.div
-                  style={{
-                    display: 'grid',
-                    gridTemplateColumns: 'repeat(auto-fill, minmax(100px, 1fr))',
-                    gap: '1rem',
-                  }}
-                  variants={{
-                    visible: {
-                      transition: {
-                        staggerChildren: 0.05,
-                      },
-                    },
-                  }}
-                >
-                  {categorySkills.map((skill, i) => (
-                    <SkillItem
-                      key={skill.name}
-                      skill={skill}
-                      index={i}
-                      isHovered={hoveredSkill === skill.name}
-                      onHover={() => setHoveredSkill(skill.name)}
-                      onHoverEnd={() => setHoveredSkill(null)}
-                      isInView={isInView}
-                    />
-                  ))}
-                </motion.div>
-              </motion.div>
-            );
-          })}
-        </motion.div>
+    <motion.article ref={ref} className="skill-row" style={reduced ? undefined : { opacity }}>
+      <Icon className="bento-icon" size={24} strokeWidth={1.6} />
+      <div>
+        <h3><InkReveal>{card.title}</InkReveal></h3>
+        {card.description && <p><InkReveal delay={0.06}>{card.description}</InkReveal></p>}
+        {card.tags && <ul className="tags flex flex-wrap gap-2">{card.tags.map((tag) => <li key={tag}>{tag}</li>)}</ul>}
       </div>
-    </motion.section>
+    </motion.article>
   );
-};
-
-interface SkillItemProps {
-  skill: Skill;
-  index: number;
-  isHovered: boolean;
-  onHover: () => void;
-  onHoverEnd: () => void;
-  isInView: boolean;
 }
 
-const SkillItem = ({
-  skill,
-  index,
-  isHovered,
-  onHover,
-  onHoverEnd,
-  isInView,
-}: SkillItemProps) => {
-  const itemVariants = {
-    hidden: { opacity: 0, scale: 0.8, y: 10 },
-    visible: {
-      opacity: 1,
-      scale: 1,
-      y: 0,
-      transition: {
-        duration: 0.4,
-        delay: index * 0.05,
-        ease: 'easeOut',
-      },
-    },
-  };
-
+export function Skills() {
   return (
-    <motion.div
-      variants={itemVariants}
-      initial="hidden"
-      animate={isInView ? 'visible' : 'hidden'}
-      onMouseEnter={onHover}
-      onMouseLeave={onHoverEnd}
-      whileHover={{ scale: 1.1, y: -4 }}
-      style={{
-        padding: '1rem',
-        borderRadius: '8px',
-        border: '1px solid var(--color-border)',
-        background: 'var(--color-bg)',
-        display: 'flex',
-        flexDirection: 'column',
-        alignItems: 'center',
-        justifyContent: 'center',
-        gap: '0.5rem',
-        cursor: 'pointer',
-        transition: 'all 0.3s ease',
-      }}
-    >
-      <motion.span
-        style={{
-          fontSize: '2rem',
-        }}
-        animate={{
-          scale: isHovered ? 1.2 : 1,
-          rotate: isHovered ? 5 : 0,
-        }}
-        transition={{ type: 'spring', stiffness: 300, damping: 20 }}
-      >
-        {skill.icon}
-      </motion.span>
-      <span
-        style={{
-          fontSize: '0.85rem',
-          fontWeight: 500,
-          textAlign: 'center',
-          color: 'var(--color-text-secondary)',
-        }}
-      >
-        {skill.name}
-      </span>
-    </motion.div>
+    <section id="about" className="section shell profile-section" aria-labelledby="about-title">
+      <div className="profile-heading">
+        <p className="eyebrow"><span className="ink-dot" /> Profile</p>
+        <h2 id="about-title"><InkReveal>Skills &amp; <em>experience</em></InkReveal></h2>
+      </div>
+      <div className="skills-list">
+        {cards.map((card) => <SkillRow key={card.title} card={card} />)}
+      </div>
+    </section>
   );
-};
+}
