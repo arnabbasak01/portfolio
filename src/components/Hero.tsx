@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { ArrowDownRight, ArrowLeft, ArrowRight, ArrowUpRight, Menu, X } from 'lucide-react';
-import { AnimatePresence, motion, useInView, useReducedMotion, useScroll, useSpring, useTransform } from 'framer-motion';
+import { AnimatePresence, motion, useInView, useReducedMotion, useScroll, useSpring, useTransform, type MotionValue } from 'framer-motion';
 import { inkEase } from './InkReveal';
 import { Socials } from './Socials';
 import { Sound } from './Sound';
@@ -70,21 +70,20 @@ function Wind() {
   </div>;
 }
 
-export function Hero() {
+export function Hero({ progress: p }: { progress: MotionValue<number> }) {
   const [index, select] = useState(0);
   const ref = useRef<HTMLElement>(null);
   const reduced = useReducedMotion();
   const visible = useInView(ref);
   const scene = scenes[index];
-  const { scrollYProgress: p } = useScroll({ target: ref, offset: ['start start', 'end start'] });
-  // Keep the horizon in frame longer than the lettering, moving toward the traveler.
-  const y = useTransform(p, [0, 1], ['0%', '46%']);
-  const scale = useTransform(p, [0, 1], [1, 1.38]);
-  const fade = useTransform(p, [0, 0.62], [1, 0]);
-  const lift = useTransform(p, [0, 1], ['0%', '-18%']);
-  const first = useTransform(p, [0, 0.7], ['0%', '-24%']);
-  const last = useTransform(p, [0, 0.7], ['0%', '36%']);
-  const wheel = useTransform(p, [0, 0.75], [1, 0.68]);
+  const scale = useTransform(p, [0, .28, .8], [1, 1.28, 1.53]);
+  const fade = useTransform(p, [.015, .16], [1, 0]);
+  const lift = useTransform(p, [0, .2], ['0%', '-27%']);
+  const first = useTransform(p, [0, .2], ['0%', '-24%']);
+  const last = useTransform(p, [0, .2], ['0%', '20%']);
+  const controls = useTransform(p, [0, .09], [1, 0]);
+  const controlsVisible = useTransform(p, v => v >= .09 ? 'hidden' : 'visible');
+  const titleVisible = useTransform(p, v => v >= .16 ? 'hidden' : 'visible');
   const x = useSpring(0, { stiffness: 55, damping: 20 });
   const dy = useSpring(0, { stiffness: 55, damping: 20 });
   const reveal = (delay: number) => ({
@@ -92,13 +91,13 @@ export function Hero() {
     animate: { y: 0, opacity: 1 }, transition: { delay, duration: 0.97, ease: inkEase },
   });
   return (
-    <section id="home" ref={ref} className={`hero${visible ? ' playing' : ''}`} aria-labelledby="name"
+    <section ref={ref} className={`hero${visible ? ' playing' : ''}`} aria-labelledby="name"
       onPointerMove={e => {
         if (reduced || e.pointerType !== 'mouse') return;
         x.set((0.5 - e.clientX / window.innerWidth) * 19);
         dy.set((0.5 - e.clientY / window.innerHeight) * 12);
       }} onPointerLeave={() => { x.set(0); dy.set(0); }}>
-      <motion.div className="panorama" aria-hidden="true" style={reduced ? undefined : { y, scale }}>
+      <motion.div className="panorama" aria-hidden="true" style={reduced ? undefined : { scale }}>
         <motion.div className="scenery" style={reduced ? undefined : { x, y: dy }}
           initial={reduced ? false : { scale: 1.13 }} animate={{ scale: 1 }}
           transition={{ duration: 2.1, ease: inkEase }}>
@@ -111,7 +110,7 @@ export function Hero() {
         {index === 0 && <Flock progress={p} />}
         {!reduced && <Wind />}
       </motion.div>
-      <motion.div className="shell introduction" style={reduced ? undefined : { opacity: fade, y: lift }}>
+      <motion.div className="shell introduction" style={reduced ? undefined : { opacity: fade, y: lift, visibility: titleVisible }}>
         <motion.p className="eyebrow" {...reveal(0)}><Location /></motion.p>
         <h1 id="name">
           <motion.span className="mask" style={reduced ? undefined : { x: first }}><motion.span {...reveal(0.06)}>Arnab</motion.span></motion.span>{' '}
@@ -129,20 +128,20 @@ export function Hero() {
           <Socials />
         </motion.div>
       </motion.div>
-      <div className="shell hero-base">
+      <motion.div className="shell hero-base" style={reduced ? undefined : { opacity: controls, visibility: controlsVisible }}>
         <Sound />
         <ScrollSeal progress={p} />
         <div className="scenes" role="group" aria-label="Landscape">
-          <motion.span className="scene-count mono" aria-live="polite" aria-atomic="true" style={reduced ? undefined : {opacity: wheel}}>
+          <span className="scene-count mono" aria-live="polite" aria-atomic="true">
             <motion.span key={scene.label} className="scene-label" initial={reduced ? false : { opacity: 0, y: 8 }} animate={{opacity: 1, y: 0}}>{scene.label}</motion.span>
             <span className="sr-only">Scene </span>0{index + 1}
             <span className="track"><motion.i animate={{scaleX: (index+1)/scenes.length}}/></span>
             <span className="sr-only"> of </span><span>03</span>
-          </motion.span>
+          </span>
           <button className="circle" aria-label="Previous landscape" onClick={() => select((index + scenes.length - 1) % scenes.length)}><ArrowLeft size={18}/></button>
           <button className="circle" aria-label="Next landscape" onClick={() => select((index + 1) % scenes.length)}><ArrowRight size={18}/></button>
         </div>
-      </div>
+      </motion.div>
     </section>
   );
 }

@@ -8,8 +8,8 @@ import '@fontsource/instrument-serif/latin-400-italic.css';
 import '@fontsource-variable/dm-sans';
 import '@fontsource/jetbrains-mono/latin-400.css';
 import './styles/globals.css';
-import { Hero, Navigation, ScrollProgress } from './components/Hero';
-import { Introduction } from './components/Introduction';
+import { Navigation, ScrollProgress } from './components/Hero';
+import { OpeningSequence } from './components/OpeningSequence';
 import { Projects } from './components/Projects';
 import { Skills } from './components/Skills';
 import { Timeline } from './components/Timeline';
@@ -29,8 +29,7 @@ function Portfolio() {
       <ScrollProgress />
       <Navigation />
       <main id="main" tabIndex={-1}>
-        <Hero />
-        <Introduction />
+        <OpeningSequence />
         <Projects />
         <Skills />
         <Timeline />
