@@ -55,6 +55,7 @@ export function Contact() {
             <a href={profile.linkedin}><BriefcaseBusiness size={16} /> LinkedIn</a>
             <a href="#home">Back to top <ArrowUp size={15} /></a>
           </div>
+          <span>Designed and developed by Ascelstack</span>
         </div>
       </div>
       <div className="toast-region" role="status" aria-live="polite" aria-atomic="true">{feedback.text && <p key={feedback.id} className="toast">{feedback.text}</p>}</div>
