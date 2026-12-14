@@ -1,118 +1,109 @@
-import { useRef } from 'react';
-import { ArrowRight, ArrowUpRight, Braces, Layers3, Sparkles } from 'lucide-react';
-import { motion, useReducedMotion, useScroll, useTransform } from 'framer-motion';
-import { profile, projects } from '../portfolio';
-import { InkFragments } from './Branches';
+import { useEffect, useRef, useState } from 'react';
+import { ArrowLeft, ArrowRight, ArrowUpRight, Braces, FileCode2, Folder, GitBranch, Search, Sparkles, Terminal } from 'lucide-react';
+import { motion, useMotionValueEvent, useReducedMotion, useScroll, useSpring, useTransform, type MotionValue } from 'framer-motion';
+import { projects } from '../portfolio';
 import { InkReveal } from './InkReveal';
 
 type Project = (typeof projects)[number];
 
-function ProjectPreview({ project }: { project: Project }) {
-  return (
-    <div className={`project-preview preview-${project.theme}`} role="img" aria-label={`Illustrative interface for ${project.name}`}>
-      <div className="mock-window" aria-hidden="true">
-        <div className="mock-chrome"><i /><i /><i /><span>{project.name}</span></div>
-        {project.theme === 'editor' ? (
-          <div className="mock-editor">
-            <aside><Braces size={16} /><span>EXPLORER</span><span>src</span><b>index.ts</b></aside>
-            <div className="mock-code">
-              <div>index.ts</div>
-              <pre><span>1</span>  <b>export const</b> workspace = {'{'}{'\n'}<span>2</span>    name: <em>'Kernel Base'</em>,{'\n'}<span>3</span>    type: <em>'code-editor'</em>,{'\n'}<span>4</span>  {'}'};</pre>
-            </div>
-          </div>
-        ) : project.theme === 'stack' ? (
-          <div className="mock-brand">
-            <Layers3 size={21} strokeWidth={1.5} />
-            <span>ASCELSTACK</span>
-            <strong>Build for growth.</strong>
-            <small>Digital products &amp; services</small>
-          </div>
-        ) : (
-          <div className="mock-pilot">
-            <div><Sparkles size={18} /> GigPilot AI</div>
-            <strong>Your freelance toolkit</strong>
-            <ul><li>Proposals <ArrowRight size={13} /></li><li>Gig listings <ArrowRight size={13} /></li><li>Pricing research <ArrowRight size={13} /></li></ul>
-          </div>
-        )}
+function Artwork({ theme }: { theme: Project['theme'] }) {
+  if (theme === 'stack') return <div className="plates">
+    {[2,1,0].map(i => <div key={i} style={{ transform: `translateZ(${-i*8}cqw)` }}/>)}
+  </div>;
+  if (theme === 'editor') return <div className="editor">
+    <div className="toolbar"><i/><i/><i/><b>Kernel Base</b></div>
+    <div className="editor-main">
+      <aside><Braces/><Search/><GitBranch/><Terminal/></aside>
+      <div className="explorer"><strong>EXPLORER</strong><span><Folder/> src</span><span><FileCode2/> index.ts</span></div>
+      <div className="source"><span><FileCode2/> index.ts</span>
+        <pre><i>1</i>  <b>export const</b> workspace = {'{'}{'\n'}<i>2</i>    name: <em>'Kernel Base'</em>,{'\n'}<i>3</i>    platform: <em>'macOS'</em>,{'\n'}<i>4</i>    ai: <b>true</b>,{'\n'}<i>5</i>  {'}'};</pre>
+        <div className="terminal">Terminal<br/>❯ npm run dev <i>▍</i></div>
       </div>
-      <span className="preview-caption mono" aria-hidden="true">Illustrative preview</span>
     </div>
-  );
+  </div>;
+  return <div className="pilot">
+    <div><Sparkles/> GigPilot AI</div>
+    <strong>What are you working on?</strong>
+    {['Draft a proposal', 'Improve a gig listing', 'Research pricing'].map(label =>
+      <span key={label}>{label}<ArrowUpRight /></span>)}
+  </div>;
 }
 
-function ProjectScene({ project, index }: { project: Project; index: number }) {
-  const scene = useRef<HTMLElement>(null);
+function Preview({ project }: { project: Project }) {
   const reduced = useReducedMotion();
-  const reverse = index % 2 === 1;
-  const { scrollYProgress: crossing } = useScroll({ target: scene, offset: ['start end', 'end start'] });
-  const { scrollYProgress: pinned } = useScroll({ target: scene, offset: ['start start', 'end end'] });
-
-  // The card arrives in document flow, holds for one viewport, then rises out with its stage.
-  // Artwork keeps drifting across this hold, independently of the card.
-  const branchY = useTransform(crossing, [0, 0.23, 0.38, 0.68, 1], [116, 76, 35, -100, -152]);
-  const branchX = useTransform(crossing, [0, 1], reverse ? [16, -26] : [-16, 26]);
-  const previewY = useTransform(crossing, [0.06, 0.26], [18, 0]);
-  const previewScale = useTransform(crossing, [0.05, 0.25], [0.96, 1]);
-  const veil = useTransform(crossing, [0.045, 0.245], ['0%', reverse ? '-112%' : '112%']);
-  const drawAcross = useTransform(crossing, [0.055, 0.19], [0, 1]);
-  const drawDown = useTransform(crossing, [0.10, 0.235], [0, 1]);
-
-  return (
-    <article className={`project-scene${reverse ? ' project-scene-reverse' : ''}`} ref={scene} aria-labelledby={`project-title-${index}`}>
-      <div className="project-stage">
-        <motion.div className="project-bough" aria-hidden="true" style={reduced ? undefined : { x: branchX, y: branchY }}>
-          <img src="/juniper-bough.webp" alt="" width="1536" height="1024" loading="lazy" decoding="async" />
-        </motion.div>
-        {!reduced && <InkFragments progress={pinned} />}
-        <div className="shell project-stage-inner">
-          <div className="project-card">
-            <div className="card-rules" aria-hidden="true">
-              <motion.i className="card-rule rule-top" style={{ scaleX: reduced ? 1 : drawAcross }} />
-              <motion.i className="card-rule rule-bottom" style={{ scaleX: reduced ? 1 : drawAcross }} />
-              <motion.i className="card-rule rule-left" style={{ scaleY: reduced ? 1 : drawDown }} />
-              <motion.i className="card-rule rule-right" style={{ scaleY: reduced ? 1 : drawDown }} />
-            </div>
-            <div className="preview-reveal">
-              <motion.div style={reduced ? undefined : { y: previewY, scale: previewScale }}><ProjectPreview project={project} /></motion.div>
-              {!reduced && <motion.span className="preview-veil" aria-hidden="true" style={{ x: veil }} />}
-            </div>
-            <div className="project-detail">
-              <p className="mono project-category"><InkReveal>{project.category}</InkReveal></p>
-              <h3 id={`project-title-${index}`}><InkReveal delay={0.045}>{project.name}</InkReveal></h3>
-              <p><InkReveal delay={0.09}>{project.summary}</InkReveal></p>
-              <ul className="tags flex flex-wrap gap-2">
-                {project.tags.map((tag, tagIndex) => <li key={tag}><InkReveal delay={0.12 + tagIndex * 0.055}>{tag}</InkReveal></li>)}
-              </ul>
-            </div>
-            <div className="project-links">
-              {project.live && <a className="project-link" href={project.live}>Live site <ArrowUpRight size={15} /></a>}
-              {project.source && <a className="project-link" href={project.source}>{project.theme === 'pilot' ? 'Docs repository' : 'Source code'} <ArrowUpRight size={15} /></a>}
-            </div>
-          </div>
-        </div>
-      </div>
-    </article>
-  );
+  const rotateX = useSpring(0, { stiffness: 125, damping: 18 });
+  const rotateY = useSpring(0, { stiffness: 125, damping: 18 });
+  return <div className={`artwork ${project.theme}`} role="img" aria-label={`Concept illustration for ${project.name}`}
+    onPointerMove={event => {
+      if (reduced || event.pointerType !== 'mouse') return;
+      const box = event.currentTarget.getBoundingClientRect();
+      rotateY.set(((event.clientX-box.left)/box.width - 0.5) * 30);
+      rotateX.set((0.5 - (event.clientY-box.top)/box.height) * 26);
+    }} onPointerLeave={() => { rotateX.set(0); rotateY.set(0); }}>
+    <motion.div className="tilt" aria-hidden="true" style={reduced ? undefined : { rotateX, rotateY }}>
+      <Artwork theme={project.theme} />
+    </motion.div>
+  </div>;
 }
+
+function Exhibit({ index, progress, active, pinned }: {
+  index: number; progress: MotionValue<number>; active: boolean; pinned: boolean;
+}) {
+  const project = projects[index];
+  // Each project occupies one stop. Hold it still for the middle 36% of its interval.
+  const stops = [index-0.82, index-0.18, index+0.18, index+0.82];
+  const x = useTransform(progress, stops, ['103%', '0%', '0%', '-103%']);
+  const rotateY = useTransform(progress, stops, [-32,0,0,32]);
+  const opacity = useTransform(progress, stops, [0,1,1,0]);
+  const scale = useTransform(progress, stops, [0.78,1,1,0.78]);
+  return <motion.article className="exhibit" aria-hidden={!active} style={pinned ? { x, rotateY, opacity, scale, pointerEvents: active ? 'auto' : 'none' } : undefined}>
+    <Preview project={project} />
+    <div className="project-copy">
+      <p className="eyebrow">0{index + 1} &nbsp;/&nbsp; {project.category}</p>
+      <h3>{project.name}</h3>
+      <p>{project.summary}</p>
+      <ul className="tags">{project.tags.map(tag => <li key={tag}>{tag}</li>)}</ul>
+      <a className="project-link" href={project.live ?? project.source} tabIndex={active ? 0 : -1}>
+        {project.live ? 'Visit website' : project.theme === 'pilot' ? 'Docs repository' : 'Source code'} <ArrowUpRight size={18}/>
+      </a>
+    </div>
+  </motion.article>;
+}
+
+const desktop = window.matchMedia('(min-width: 768px) and (min-height: 680px)');
 
 export function Projects() {
-  const opening = useRef<HTMLDivElement>(null);
+  const ref = useRef<HTMLElement>(null);
+  const [wide, setWide] = useState(desktop.matches);
   const reduced = useReducedMotion();
-  const { scrollYProgress } = useScroll({ target: opening, offset: ['start end', 'end center'] });
-  const brushScale = useTransform(scrollYProgress, [0.08, 0.77], [0.04, 1]);
-  return (
-    <section id="work" className="showcase" aria-labelledby="work-title">
-      <div ref={opening} className="work-opening">
-        <div className="shell section-heading">
-          <p className="eyebrow"><span className="ink-dot" /> Projects</p>
-          <div className="heading-row">
-            <h2 id="work-title"><InkReveal>Selected <em>work</em></InkReveal></h2>
-            <a className="text-link" href={profile.github}>GitHub profile <ArrowUpRight size={16} /></a>
-          </div>
-          <motion.div aria-hidden="true" className="work-brush" style={{ scaleX: reduced ? 1 : brushScale }} />
+  const pinned = wide && !reduced;
+  const [current, setCurrent] = useState(0);
+  useEffect(() => {
+    const resize = () => setWide(desktop.matches);
+    desktop.addEventListener('change', resize);
+    return () => desktop.removeEventListener('change', resize);
+  }, []);
+  const { scrollYProgress } = useScroll({ target: ref, offset: ['start start', 'end end'] });
+  const last = projects.length - 1;
+  const position = useTransform(scrollYProgress, [0,1], [0,last]);
+  useMotionValueEvent(position, 'change', v => setCurrent(Math.round(v)));
+  return <section id="work" className={`showcase${pinned ? ' pinned' : ''}`} ref={ref} aria-labelledby="work-title">
+    {pinned && projects.map((project, i) => <span key={project.name} id={`exhibit-${i}`} className="stop" style={{ top: `${i * 100}svh` }} />)}
+    <div className="gallery">
+      <div className="shell">
+        <div className="gallery-top">
+          <h2 id="work-title"><InkReveal>Selected <em>work</em></InkReveal></h2>
+          {pinned && <div className="scenes">
+            <span className="mono" aria-live="polite">0{current+1} / 0{projects.length}</span>
+            <a className="circle" href={`#exhibit-${(current+last)%projects.length}`} aria-label="Previous project"><ArrowLeft size={19}/></a>
+            <a className="circle" href={`#exhibit-${(current+1)%projects.length}`} aria-label="Next project"><ArrowRight size={19}/></a>
+          </div>}
         </div>
+        <div className="exhibits">
+          {projects.map((project,i) => <Exhibit key={project.name} index={i} progress={position} active={!pinned || current===i} pinned={pinned} />)}
+        </div>
+        {pinned && <div className="gallery-track"><motion.i style={{ scaleX: scrollYProgress }} /></div>}
       </div>
-      {projects.map((project, index) => <ProjectScene key={project.name} project={project} index={index} />)}
-    </section>
-  );
+    </div>
+  </section>;
 }

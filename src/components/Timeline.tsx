@@ -13,15 +13,17 @@ function Milestone({ item, progress, index }: { item: typeof milestones[number];
   // Equal-height rows center each node at (index + 0.5) / total along the line.
   const threshold = (index + 0.5) / milestones.length;
   const opacity = useTransform(progress, [Math.max(0, threshold - 0.025), threshold], [0, 1]);
+  const reveal = useTransform(progress, [threshold - 0.16, threshold], [0.48, 1]);
+  const y = useTransform(progress, [threshold - 0.16, threshold], [22, 0]);
   const reduced = useReducedMotion();
   return (
     <li className="milestone">
       <span className="milestone-node" aria-hidden="true"><motion.i style={{ opacity: reduced ? 1 : opacity }} /></span>
-      <article>
+      <motion.article style={reduced ? undefined : { y, opacity: reveal }}>
         <p className="mono milestone-label">{item.label}</p>
         <h3>{item.title}</h3>
         <p>{item.description}</p>
-      </article>
+      </motion.article>
     </li>
   );
 }
