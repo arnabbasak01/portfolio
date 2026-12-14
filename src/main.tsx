@@ -9,6 +9,7 @@ import '@fontsource-variable/dm-sans';
 import '@fontsource/jetbrains-mono/latin-400.css';
 import './styles/globals.css';
 import { Hero, Navigation, ScrollProgress } from './components/Hero';
+import { Introduction } from './components/Introduction';
 import { Projects } from './components/Projects';
 import { Skills } from './components/Skills';
 import { Timeline } from './components/Timeline';
@@ -29,6 +30,7 @@ function Portfolio() {
       <Navigation />
       <main id="main" tabIndex={-1}>
         <Hero />
+        <Introduction />
         <Projects />
         <Skills />
         <Timeline />

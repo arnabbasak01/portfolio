@@ -84,6 +84,11 @@ export function Projects() {
     return () => desktop.removeEventListener('change', resize);
   }, []);
   const { scrollYProgress } = useScroll({ target: ref, offset: ['start start', 'end end'] });
+  const { scrollYProgress: arriving } = useScroll({ target: ref, offset: ['start end', 'start start'] });
+  // Unfold the gallery as it enters, finishing before the horizontal track takes over.
+  const rotateX = useTransform(arriving, [0.18, 0.96], [22, 0]);
+  const rise = useTransform(arriving, [0.12, 0.96], [70, 0]);
+  const zoom = useTransform(arriving, [0.2, 0.96], [0.86, 1]);
   const last = projects.length - 1;
   const position = useTransform(scrollYProgress, [0,1], [0,last]);
   useMotionValueEvent(position, 'change', v => setCurrent(Math.round(v)));
@@ -99,9 +104,9 @@ export function Projects() {
             <a className="circle" href={`#exhibit-${(current+1)%projects.length}`} aria-label="Next project"><ArrowRight size={19}/></a>
           </div>}
         </div>
-        <div className="exhibits">
+        <motion.div className="exhibits" style={pinned ? { transformPerspective: 1300, rotateX, y: rise, scale: zoom } : undefined}>
           {projects.map((project,i) => <Exhibit key={project.name} index={i} progress={position} active={!pinned || current===i} pinned={pinned} />)}
-        </div>
+        </motion.div>
         {pinned && <div className="gallery-track"><motion.i style={{ scaleX: scrollYProgress }} /></div>}
       </div>
     </div>

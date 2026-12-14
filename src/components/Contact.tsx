@@ -1,12 +1,16 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { ArrowUp, ArrowUpRight, Copy, GitFork, BriefcaseBusiness } from 'lucide-react';
-import { motion, useMotionValue, useReducedMotion, useSpring } from 'framer-motion';
+import { motion, useMotionValue, useReducedMotion, useScroll, useSpring, useTransform } from 'framer-motion';
 import { profile } from '../portfolio';
 import { InkReveal } from './InkReveal';
 
 export function Contact() {
   const [feedback, setFeedback] = useState({ text: '', id: 0 });
   const reduced = useReducedMotion();
+  const footer = useRef<HTMLElement>(null);
+  const { scrollYProgress } = useScroll({ target: footer, offset: ['start end', 'end end'] });
+  const zoom = useTransform(scrollYProgress, [0, 1], [1.24, 1]);
+  const rise = useTransform(scrollYProgress, [0.1, 0.9], [60, 0]);
   const x = useMotionValue(0);
   const y = useMotionValue(0);
   const springX = useSpring(x, { stiffness: 220, damping: 18 });
@@ -29,9 +33,10 @@ export function Contact() {
   }
 
   return (
-    <footer id="contact" className="contact">
+    <footer ref={footer} id="contact" className="contact">
+      <motion.div aria-hidden="true" className="lake" style={reduced ? undefined : { scale: zoom }} />
       <div className="shell">
-        <div className="contact-main">
+        <motion.div className="contact-main" style={reduced ? undefined : { y: rise }}>
           <p className="eyebrow"><span className="ink-dot" /> Contact</p>
           <h2><InkReveal>Let’s <em>talk.</em></InkReveal></h2>
           <p><InkReveal delay={0.08}>Have a project in mind or want to connect?</InkReveal></p>
@@ -47,7 +52,7 @@ export function Contact() {
             <button className="button secondary" type="button" onClick={copyEmail}><Copy size={16} /> Copy email</button>
           </div>
           <a className="email-address mono" href={`mailto:${profile.email}`}>{profile.email}</a>
-        </div>
+        </motion.div>
         <div className="footer-bar">
           <span>© {new Date().getFullYear()} Arnab Basak</span>
           <div className="footer-links flex flex-wrap items-center">

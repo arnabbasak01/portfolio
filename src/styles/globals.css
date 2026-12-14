@@ -1,6 +1,7 @@
 @import "tailwindcss";
 @import "./work.css";
 @import "./profile.css";
+@import "./introduction.css";
 
 :root {
   color-scheme: dark;
@@ -51,13 +52,18 @@ a svg, .button, .circle, .nav-contact { transition: transform .32s ease; }
 .scenery img { width: 100%; height: 100%; object-fit: cover; object-position: 62% 50%; }
 .hero::before { content: ''; z-index: -1; background: linear-gradient(180deg, #01081185, transparent 20%, transparent 73%, #01081093 93%, var(--night)), linear-gradient(90deg, #01081352, transparent 62%); }
 .introduction { margin-left: calc(var(--gutter) + 2vw); width: fit-content; }
-.introduction .eyebrow { margin-left: 5px; margin-bottom: clamp(18px, 3svh, 36px); letter-spacing: .21em; }
+.introduction .eyebrow { margin-left: 1px; margin-bottom: clamp(18px, 3svh, 36px); }
+.local-time { display: inline-flex; align-items: center; gap: 12px; }
+.local-time svg { color: var(--flame); }
+.local-time span { opacity: .7; }
 h1, h2, h3 { font-family: var(--serif); font-weight: 400; }
 h1 { font-size: clamp(112px, min(15vw, 21.6svh), 260px); letter-spacing: -.045em; line-height: .84; margin-left: -.035em; }
 .mask, .ink-reveal { display: block; overflow: hidden; padding: .095em .12em .11em .04em; margin: -.095em -.12em -.11em -.04em; }
 .mask > *, .ink-reveal > * { display: block; }
 .mask em { padding-left: .024em; }
 .period { color: var(--flame); }
+.surname { position: relative; padding-bottom: .21em; margin-bottom: -.21em; width: fit-content; }
+.brush { position: absolute; width: 96%; height: .13em; bottom: .042em; left: 1%; transform-origin: left; fill: var(--flame); rotate: -1deg; }
 .role { margin-top: clamp(22px, 3.6svh, 46px); font-size: clamp(1.05rem, 1.52vw, 1.6rem); color: #fff9ee; letter-spacing: -.015em; text-shadow: 0 1px 7px #000; }
 .role em { font-family: var(--serif); font-size: 1.15em; padding-inline: .09em; }
 .role a { font-weight: 600; }
@@ -70,11 +76,26 @@ h1 { font-size: clamp(112px, min(15vw, 21.6svh), 260px); letter-spacing: -.045em
 .equalizer i { width: 2px; border-radius: 2px; background: currentColor; }
 .sound[aria-pressed=true] i { background: var(--flame); animation: bars .82s alternate infinite ease-in-out; }
 @keyframes bars { to { transform: scaleY(.28); } }
-.scroll-cue { position: absolute; left: 50%; transform: translateX(-50%); font-size: .64rem; padding: 12px 0; }
-.scroll-cue svg { color: var(--flame); animation: descend 2.5s infinite ease-in-out; }
-@keyframes descend { 50% { transform: translateY(6px); } }
+.scroll-seal { position: absolute; bottom: -10px; left: 50%; transform: translateX(-50%); width: clamp(82px, 12svh, 108px); display: grid; place-items: center; }
+.scroll-seal svg { grid-area: 1 / 1; }
+.scroll-seal svg:first-child { width: 100%; fill: var(--paper); font: 9px var(--mono); letter-spacing: .5px; }
+.scroll-seal svg:last-child { color: var(--flame); }
+.scroll-seal:hover svg:last-child { transform: translateY(5px); }
+.flock { position: absolute; left: 51%; top: 24%; width: 21%; aspect-ratio: 2.6; color: #06111e; }
+.flock svg, .flock g { position: absolute; fill: currentColor; animation: glide 9s ease-in-out infinite paused; }
+.flock g { transform-origin: 22px 18px; animation-name: wings; }
+.playing .flock svg, .playing .flock g { animation-play-state: running; }
+@keyframes glide {
+  0%,100% { transform: translate3d(0,0,0); }
+  50% { transform: translate3d(-40%,-55%,0); }
+}
+@keyframes wings {
+  0%, 48%, 80%, 100% { transform: scaleY(.85); }
+  60%, 90% { transform: scaleY(-.48); }
+}
 .scenes { gap: 10px; margin-left: auto; }
-.scene-count { gap: 12px; margin-right: 14px; font-size: .77rem; }
+.scene-count { display: grid; grid-template-columns: auto 1fr auto; gap: 4px 10px; margin-right: 14px; font-size: .7rem; }
+.scene-label { grid-column: 1 / -1; font: italic 1.45rem/1 var(--serif); text-align: right; }
 .scene-count span:last-child { opacity: .72; }
 .track { background: #ffffff45; width: clamp(44px, 5.4vw, 100px); height: 2px; }
 .track i { display: block; height: 100%; background: var(--flame); transform-origin: left; }
@@ -106,18 +127,21 @@ h1 { font-size: clamp(112px, min(15vw, 21.6svh), 260px); letter-spacing: -.045em
   .nav-contact { grid-column: 2; grid-row: 1; font-size: .84rem; padding: 9px 14px; gap: 8px; }
   .nav-links { display: none; position: absolute; inset: 76px var(--gutter) auto; background: #07121ff7; border: 1px solid var(--rule); border-radius: 16px; padding: 12px 24px; }
   .nav-links.open { display: grid; gap: 4px; }
-  .nav-links a::after, .scroll-cue { display: none; }
+  .nav-links a::after, .scroll-seal { display: none; }
   .introduction { margin-inline: var(--gutter); }
   .circle { width: 41px; height: 41px; }
   .button { height: 46px; padding-inline: 19px; font-size: .88rem; gap: 14px; }
   .hero-actions { gap: 9px; }
   .hero-actions .button { margin-right: 1px; }
-  .scene-count { gap: 7px; margin-right: 3px; font-size: .7rem; }
+  .scene-count { gap: 3px 7px; margin-right: 3px; font-size: .65rem; }
+  .scene-label { font-size: 1.16rem; }
   .track { width: 34px; }
   .sound { font-size: .8rem; gap: 8px; }
   .hero-base { bottom: 22px; }
   .role { font-size: clamp(.88rem, 4.2vw, 1.1rem); }
   .introduction .eyebrow { font-size: .6rem; margin-left: 2px; }
+  .local-time { gap: 9px; }
+  .local-time svg { width: 20px; }
 }
 @media (max-aspect-ratio: 4/5) {
   .hero { align-items: end; padding-bottom: max(114px, 15svh); min-height: max(100svh, 630px); }
@@ -125,10 +149,12 @@ h1 { font-size: clamp(112px, min(15vw, 21.6svh), 260px); letter-spacing: -.045em
   .scenery img { object-position: 81% center; }
   .hero::before { background: linear-gradient(180deg, #010811aa, transparent 19%, transparent 35%, #02091643 46%, var(--night) 71%); }
   h1 { font-size: min(19.3vw, 13.2svh); line-height: 1; }
-  .mask { display: inline-block; vertical-align: bottom; }
+  .mask { display: inline-block; vertical-align: baseline; }
+  .flock { left: 8%; width: 48%; top: 33%; }
+  .brush { bottom: .1em; }
   .mask + .mask { margin-left: .03em; }
   .introduction .eyebrow { margin-bottom: 10px; }
-  .role { margin-top: 12px; font-size: clamp(.85rem,4vw,1.24rem); }
+  .role { margin-top: 15px; font-size: clamp(.85rem,4vw,1.24rem); }
   .hero-actions { margin-top: 24px; }
 }
 @media (max-aspect-ratio: 4/5) and (max-height: 745px) {
@@ -142,6 +168,7 @@ h1 { font-size: clamp(112px, min(15vw, 21.6svh), 260px); letter-spacing: -.045em
   .hero-base .track { width: 17px; }
   .hero-base .scenes { gap: 6px; }
   .hero-base .scene-count { gap: 4px; }
+  .hero-base .scene-label { font-size: 1rem; }
   .hero-base .sound { font-size: .75rem; }
   .role { font-size: .82rem; }
 }
